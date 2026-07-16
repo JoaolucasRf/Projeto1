@@ -1,0 +1,211 @@
+{
+  "info": {
+    "name": "Oficina Mecânica - API (Avaliação)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. [FUNCIONALIDADE] Entrada na Oficina (Cliente + Veículo)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Carlos Eduardo\",\n  \"telefone\": \"(51) 99988-7766\",\n  \"cpf\": \"123.456.789-00\",\n  \"placa\": \"IXZ-9090\",\n  \"modelo\": \"Civic\",\n  \"marca\": \"Honda\",\n  \"setorOficina\": \"Pintura\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/oficina/entrada",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["oficina", "entrada"]
+        }
+      }
+    },
+    {
+      "name": "2. [CRUD 1] Listar Todos os Clientes",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:3000/clientes",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["clientes"]
+        }
+      }
+    },
+    {
+      "name": "3. [CRUD 1] Atualizar Contato do Cliente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telefone\": \"(51) 98888-0000\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/clientes/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["clientes", "1"]
+        }
+      }
+    },
+    {
+      "name": "4. [CRUD 2] Listar Todos os Veículos",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:3000/veiculos",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["veiculos"]
+        }
+      }
+    },
+    {
+      "name": "5. [CRUD 2] Alterar Setor do Veículo",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"setorOficina\": \"Chapeação\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/veiculos/1/setor",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["veiculos", "1", "setor"]
+        }
+      }
+    },
+    {
+      "name": "6. [CRUD 1] Deletar Cliente (Saída da Oficina)",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "http://localhost:3000/clientes/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["clientes", "1"]
+        }
+      }
+    },
+    {
+      "name": "7. [ERRO - Regra 3] Validação de Campos Obrigatórios",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Carlos Eduardo\",\n  \"telefone\": \"(51) 99988-7766\",\n  \"cpf\": \"\",\n  \"placa\": \"IXZ-9090\",\n  \"modelo\": \"\",\n  \"marca\": \"Honda\",\n  \"setorOficina\": \"Pintura\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/oficina/entrada",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["oficina", "entrada"]
+        }
+      }
+    },
+    {
+      "name": "8. [ERRO - Regra 3] Validação de Setor Inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Carlos Eduardo\",\n  \"telefone\": \"(51) 99988-7766\",\n  \"cpf\": \"123.456.789-00\",\n  \"placa\": \"IXZ-9090\",\n  \"modelo\": \"Civic\",\n  \"marca\": \"Honda\",\n  \"setorOficina\": \"Limpeza\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/oficina/entrada",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["oficina", "entrada"]
+        }
+      }
+    },
+    {
+      "name": "9. [FUNCIONALIDADE] Entrada com Cliente Existente (CPF Repetido)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Carlos Eduardo\",\n  \"telefone\": \"(51) 99988-7766\",\n  \"cpf\": \"123.456.789-00\",\n  \"placa\": \"ABC-1234\",\n  \"modelo\": \"Corolla\",\n  \"marca\": \"Toyota\",\n  \"setorOficina\": \"Mecânica\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/oficina/entrada",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["oficina", "entrada"]
+        }
+      }
+    },
+    {
+      "name": "10. [ERRO - Unicidade] Cadastro de Veículo com Placa Duplicada",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Bruno Souza\",\n  \"telefone\": \"(51) 98888-7777\",\n  \"cpf\": \"987.654.321-00\",\n  \"placa\": \"IXZ-9090\",\n  \"modelo\": \"Uno\",\n  \"marca\": \"Fiat\",\n  \"setorOficina\": \"Chapeação\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/oficina/entrada",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["oficina", "entrada"]
+        }
+      }
+    },
+    {
+      "name": "11. [CONCEITO A] Upload de Imagem do Veículo",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/veiculos/1/foto",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["veiculos", "1", "foto"]
+        }
+      }
+    }
+  ]
+}

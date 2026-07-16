@@ -1,0 +1,478 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Oficina Mecânica",
+    "description": "API RESTful para controle de fluxo e gerenciamento de entrada de clientes e veículos em uma oficina mecânica. Implementa regras de negócio estritas de integridade de dados e upload de fotos (mídias).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor Local"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Status da API",
+        "description": "Retorna o status atual do backend.",
+        "responses": {
+          "200": {
+            "description": "API operacional",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "online" },
+                    "mensagem": { "type": "string", "example": "API da Oficina Mecânica rodando com sucesso!" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oficina/entrada": {
+      "post": {
+        "summary": "Entrada na Oficina (Cliente + Veículo)",
+        "description": "Registra a entrada de um veículo no pátio da oficina. Caso o CPF do cliente já exista no banco, o veículo será associado a ele. Se o cliente não existir, um novo cadastro de cliente será criado automaticamente.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CadastroEntradaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cadastro realizado com sucesso",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "NovoCliente": {
+                    "summary": "Novo Cliente cadastrado",
+                    "value": {
+                      "mensagem": "Entrada registrada com sucesso na oficina (Novo Cliente)!",
+                      "dados": {
+                        "id": 1,
+                        "nome": "Carlos Eduardo",
+                        "telefone": "(51) 99988-7766",
+                        "cpf": "123.456.789-00",
+                        "veiculos": [
+                          {
+                            "id": 1,
+                            "placa": "IXZ-9090",
+                            "modelo": "Civic",
+                            "marca": "Honda",
+                            "setorOficina": "Pintura",
+                            "fotoUrl": null
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "ClienteExistente": {
+                    "summary": "Associado a cliente existente",
+                    "value": {
+                      "mensagem": "Veículo registrado com sucesso para um cliente já cadastrado!",
+                      "dados": {
+                        "id": 1,
+                        "nome": "Carlos Eduardo",
+                        "telefone": "(51) 99988-7766",
+                        "cpf": "123.456.789-00",
+                        "veiculos": [
+                          {
+                            "id": 1,
+                            "placa": "IXZ-9090",
+                            "modelo": "Civic",
+                            "marca": "Honda",
+                            "setorOficina": "Pintura",
+                            "fotoUrl": null
+                          },
+                          {
+                            "id": 2,
+                            "placa": "ABC-1234",
+                            "modelo": "Corolla",
+                            "marca": "Toyota",
+                            "setorOficina": "Mecânica",
+                            "fotoUrl": null
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro de Validação ou Restrição de Negócio",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CamposFaltantes": {
+                    "summary": "Erro de Campos Obrigatórios",
+                    "value": {
+                      "erro": "Os seguintes campos obrigatórios não foram preenchidos: cpf, placa, modelo, setorOficina."
+                    }
+                  },
+                  "SetorInvalido": {
+                    "summary": "Erro de Setor Inválido",
+                    "value": {
+                      "erro": "Setor 'Limpeza' inválido. Os setores permitidos são: Mecânica, Pintura, Chapeação."
+                    }
+                  },
+                  "PlacaDuplicada": {
+                    "summary": "Erro de Placa Duplicada",
+                    "value": {
+                      "erro": "Veículo com a placa 'IXZ-9090' já está cadastrado no pátio da oficina."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno no servidor"
+          }
+        }
+      }
+    },
+    "/clientes": {
+      "get": {
+        "summary": "Listar Clientes",
+        "description": "Retorna todos os clientes cadastrados com seus respectivos veículos.",
+        "responses": {
+          "200": {
+            "description": "Lista de clientes obtida com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Cliente"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clientes/{id}": {
+      "put": {
+        "summary": "Atualizar Contato do Cliente",
+        "description": "Atualiza dados cadastrais do cliente (nome, telefone, cpf).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do cliente",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": { "type": "string", "example": "Carlos E. Silva" },
+                  "telefone": { "type": "string", "example": "(51) 98888-0000" },
+                  "cpf": { "type": "string", "example": "123.456.789-00" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cliente atualizado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": { "type": "string", "example": "Cliente atualizado com sucesso" },
+                    "cliente": { "$ref": "#/components/schemas/ClienteSemRelacoes" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Conflito de CPF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "erro": { "type": "string", "example": "Já existe outro cliente cadastrado com este CPF." }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente não encontrado"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Deletar Cliente (Retirada)",
+        "description": "Remove o cliente e todos os veículos atrelados a ele (Exclusão em cascata).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do cliente",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cliente e veículos deletados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": { "type": "string", "example": "Cliente removido da oficina com sucesso." }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente não encontrado"
+          }
+        }
+      }
+    },
+    "/veiculos": {
+      "get": {
+        "summary": "Listar Veículos",
+        "description": "Retorna todos os veículos pátio da oficina e seus respectivos proprietários.",
+        "responses": {
+          "200": {
+            "description": "Lista de veículos obtida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Veiculo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/veiculos/{id}/setor": {
+      "patch": {
+        "summary": "Alterar Setor do Veículo",
+        "description": "Transfere o veículo de setor (Mecânica, Pintura ou Chapeação).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do veículo",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["setorOficina"],
+                "properties": {
+                  "setorOficina": {
+                    "type": "string",
+                    "enum": ["Mecânica", "Pintura", "Chapeação"],
+                    "example": "Chapeação"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Setor atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": { "type": "string", "example": "Setor do veículo atualizado com sucesso." },
+                    "veiculo": { "$ref": "#/components/schemas/VeiculoSemRelacoes" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Setor inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "erro": { "type": "string", "example": "Setor inválido. Os setores permitidos são: Mecânica, Pintura, Chapeação." }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Veículo não encontrado"
+          }
+        }
+      }
+    },
+    "/veiculos/{id}/foto": {
+      "patch": {
+        "summary": "Upload de Foto do Veículo (Mídia)",
+        "description": "Faz upload de um arquivo de foto do carro (Extensões: `.jpg`, `.png`, `.gif`, etc.) e o salva na galeria do veículo.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do veículo",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["foto"],
+                "properties": {
+                  "foto": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Arquivo de imagem do veículo (máx. 1 arquivo)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Foto cadastrada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": { "type": "string", "example": "Foto do veículo cadastrada com sucesso!" },
+                    "veiculo": { "$ref": "#/components/schemas/VeiculoSemRelacoes" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Arquivo inválido ou erro no upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "erro": { "type": "string", "example": "Apenas arquivos de imagem são permitidos (jpeg, jpg, png, gif)!" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Veículo não encontrado"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CadastroEntradaInput": {
+        "type": "object",
+        "required": ["nome", "cpf", "placa", "modelo", "setorOficina"],
+        "properties": {
+          "nome": { "type": "string", "example": "Carlos Eduardo" },
+          "telefone": { "type": "string", "example": "(51) 99988-7766" },
+          "cpf": { "type": "string", "example": "123.456.789-00" },
+          "placa": { "type": "string", "example": "IXZ-9090" },
+          "modelo": { "type": "string", "example": "Civic" },
+          "marca": { "type": "string", "example": "Honda" },
+          "setorOficina": { "type": "string", "enum": ["Mecânica", "Pintura", "Chapeação"], "example": "Pintura" }
+        }
+      },
+      "Cliente": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "nome": { "type": "string", "example": "Carlos Eduardo" },
+          "telefone": { "type": "string", "example": "(51) 99988-7766" },
+          "cpf": { "type": "string", "example": "123.456.789-00" },
+          "veiculos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VeiculoSemRelacoes"
+            }
+          }
+        }
+      },
+      "ClienteSemRelacoes": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "nome": { "type": "string", "example": "Carlos Eduardo" },
+          "telefone": { "type": "string", "example": "(51) 99988-7766" },
+          "cpf": { "type": "string", "example": "123.456.789-00" }
+        }
+      },
+      "Veiculo": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "placa": { "type": "string", "example": "IXZ-9090" },
+          "modelo": { "type": "string", "example": "Civic" },
+          "marca": { "type": "string", "example": "Honda" },
+          "setorOficina": { "type": "string", "example": "Pintura" },
+          "fotoUrl": { "type": "string", "nullable": true, "example": "/uploads/foto-1689512345678-987654321.png" },
+          "cliente": {
+            "$ref": "#/components/schemas/ClienteSemRelacoes"
+          }
+        }
+      },
+      "VeiculoSemRelacoes": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "placa": { "type": "string", "example": "IXZ-9090" },
+          "modelo": { "type": "string", "example": "Civic" },
+          "marca": { "type": "string", "example": "Honda" },
+          "setorOficina": { "type": "string", "example": "Pintura" },
+          "fotoUrl": { "type": "string", "nullable": true, "example": "/uploads/foto-1689512345678-987654321.png" }
+        }
+      }
+    }
+  }
+}
